@@ -1,4 +1,4 @@
-# BellRinger Open Source (OSS)
+# Blacklink BellRinger™ Open Source (OSS)
 
 <small>Beta release v0.2</small>
 
