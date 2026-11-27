@@ -1,7 +1,7 @@
 {
   "school": {
-    "name": "Lincoln Middle School",
-    "district": "Lincoln Public Schools"
+    "name": "Your School Name",
+    "district": "Your School District"
   },
 
   "settings": {
@@ -21,53 +21,15 @@
       "name": "Regular Schedule",
       "days": ["mon", "tue", "wed", "thu", "fri"],
       "periods": [
-        {
-          "name": "Homeroom",
-          "kind": "homeroom",
-          "start": "08:00",
-          "end": "08:20"
-        },
-        {
-          "name": "Period 1",
-          "start": "08:25",
-          "end": "09:15"
-        },
-        {
-          "name": "Period 2",
-          "start": "09:20",
-          "end": "10:10"
-        },
-        {
-          "name": "Period 3",
-          "start": "10:15",
-          "end": "11:05"
-        },
-        {
-          "name": "Lunch",
-          "kind": "lunch",
-          "start": "11:10",
-          "end": "11:40"
-        },
-        {
-          "name": "Period 4",
-          "start": "11:45",
-          "end": "12:35"
-        },
-        {
-          "name": "Period 5",
-          "start": "12:40",
-          "end": "13:30"
-        },
-        {
-          "name": "Period 6",
-          "start": "13:35",
-          "end": "14:25"
-        },
-        {
-          "name": "Period 7",
-          "start": "14:30",
-          "end": "15:20"
-        }
+        { "name": "Homeroom", "kind": "homeroom", "start": "08:00", "end": "08:20" },
+        { "name": "Period 1", "start": "08:25", "end": "09:15" },
+        { "name": "Period 2", "start": "09:20", "end": "10:10" },
+        { "name": "Period 3", "start": "10:15", "end": "11:05" },
+        { "name": "Lunch", "kind": "lunch", "start": "11:10", "end": "11:40" },
+        { "name": "Period 4", "start": "11:45", "end": "12:35" },
+        { "name": "Period 5", "start": "12:40", "end": "13:30" },
+        { "name": "Period 6", "start": "13:35", "end": "14:25" },
+        { "name": "Period 7", "start": "14:30", "end": "15:20" }
       ]
     },
 
@@ -75,48 +37,14 @@
       "name": "Early Release",
       "days": ["mon", "tue", "wed", "thu", "fri"],
       "periods": [
-        {
-          "name": "Homeroom",
-          "kind": "homeroom",
-          "start": "08:00",
-          "end": "08:15"
-        },
-        {
-          "name": "Period 1",
-          "start": "08:20",
-          "end": "09:00"
-        },
-        {
-          "name": "Period 2",
-          "start": "09:05",
-          "end": "09:45"
-        },
-        {
-          "name": "Period 3",
-          "start": "09:50",
-          "end": "10:30"
-        },
-        {
-          "name": "Lunch",
-          "kind": "lunch",
-          "start": "10:35",
-          "end": "11:05"
-        },
-        {
-          "name": "Period 4",
-          "start": "11:10",
-          "end": "11:50"
-        },
-        {
-          "name": "Period 5",
-          "start": "11:55",
-          "end": "12:35"
-        },
-        {
-          "name": "Period 6",
-          "start": "12:40",
-          "end": "13:20"
-        }
+        { "name": "Homeroom", "kind": "homeroom", "start": "08:00", "end": "08:15" },
+        { "name": "Period 1", "start": "08:20", "end": "09:00" },
+        { "name": "Period 2", "start": "09:05", "end": "09:45" },
+        { "name": "Period 3", "start": "09:50", "end": "10:30" },
+        { "name": "Lunch", "kind": "lunch", "start": "10:35", "end": "11:05" },
+        { "name": "Period 4", "start": "11:10", "end": "11:50" },
+        { "name": "Period 5", "start": "11:55", "end": "12:35" },
+        { "name": "Period 6", "start": "12:40", "end": "13:20" }
       ]
     },
 
@@ -124,53 +52,15 @@
       "name": "Late Start",
       "days": ["mon", "tue", "wed", "thu", "fri"],
       "periods": [
-        {
-          "name": "Homeroom",
-          "kind": "homeroom",
-          "start": "10:00",
-          "end": "10:20"
-        },
-        {
-          "name": "Period 1",
-          "start": "10:25",
-          "end": "11:00"
-        },
-        {
-          "name": "Period 2",
-          "start": "11:05",
-          "end": "11:40"
-        },
-        {
-          "name": "Lunch",
-          "kind": "lunch",
-          "start": "11:45",
-          "end": "12:15"
-        },
-        {
-          "name": "Period 3",
-          "start": "12:20",
-          "end": "12:55"
-        },
-        {
-          "name": "Period 4",
-          "start": "13:00",
-          "end": "13:35"
-        },
-        {
-          "name": "Period 5",
-          "start": "13:40",
-          "end": "14:15"
-        },
-        {
-          "name": "Period 6",
-          "start": "14:20",
-          "end": "14:55"
-        },
-        {
-          "name": "Period 7",
-          "start": "15:00",
-          "end": "15:35"
-        }
+        { "name": "Homeroom", "kind": "homeroom", "start": "10:00", "end": "10:20" },
+        { "name": "Period 1", "start": "10:25", "end": "11:00" },
+        { "name": "Period 2", "start": "11:05", "end": "11:40" },
+        { "name": "Lunch", "kind": "lunch", "start": "11:45", "end": "12:15" },
+        { "name": "Period 3", "start": "12:20", "end": "12:55" },
+        { "name": "Period 4", "start": "13:00", "end": "13:35" },
+        { "name": "Period 5", "start": "13:40", "end": "14:15" },
+        { "name": "Period 6", "start": "14:20", "end": "14:55" },
+        { "name": "Period 7", "start": "15:00", "end": "15:35" }
       ]
     },
 
@@ -178,53 +68,15 @@
       "name": "Assembly Schedule",
       "days": ["mon", "tue", "wed", "thu", "fri"],
       "periods": [
-        {
-          "name": "Homeroom",
-          "kind": "homeroom",
-          "start": "08:00",
-          "end": "08:20"
-        },
-        {
-          "name": "Period 1",
-          "start": "08:25",
-          "end": "09:10"
-        },
-        {
-          "name": "Period 2",
-          "start": "09:15",
-          "end": "10:00"
-        },
-        {
-          "name": "Assembly",
-          "start": "10:05",
-          "end": "10:50"
-        },
-        {
-          "name": "Lunch",
-          "kind": "lunch",
-          "start": "10:55",
-          "end": "11:25"
-        },
-        {
-          "name": "Period 3",
-          "start": "11:30",
-          "end": "12:15"
-        },
-        {
-          "name": "Period 4",
-          "start": "12:20",
-          "end": "13:05"
-        },
-        {
-          "name": "Period 5",
-          "start": "13:10",
-          "end": "13:55"
-        },
-        {
-          "name": "Period 6",
-          "start": "14:00",
-          "end": "14:45"
-        }
+        { "name": "Homeroom", "kind": "homeroom", "start": "08:00", "end": "08:20" },
+        { "name": "Period 1", "start": "08:25", "end": "09:10" },
+        { "name": "Period 2", "start": "09:15", "end": "10:00" },
+        { "name": "Assembly", "start": "10:05", "end": "10:50" },
+        { "name": "Lunch", "kind": "lunch", "start": "10:55", "end": "11:25" },
+        { "name": "Period 3", "start": "11:30", "end": "12:15" },
+        { "name": "Period 4", "start": "12:20", "end": "13:05" },
+        { "name": "Period 5", "start": "13:10", "end": "13:55" },
+        { "name": "Period 6", "start": "14:00", "end": "14:45" }
       ]
     },
 
@@ -232,86 +84,46 @@
       "name": "Testing Schedule",
       "days": ["mon", "tue", "wed", "thu", "fri"],
       "periods": [
-        {
-          "name": "Period 1",
-          "start": "08:00",
-          "end": "09:30"
-        },
-        {
-          "name": "Break",
-          "kind": "break",
-          "start": "09:35",
-          "end": "09:45"
-        },
-        {
-          "name": "Period 2",
-          "start": "09:50",
-          "end": "11:20"
-        },
-        {
-          "name": "Lunch",
-          "kind": "lunch",
-          "start": "11:25",
-          "end": "11:55"
-        },
-        {
-          "name": "Period 3",
-          "start": "12:00",
-          "end": "13:30"
-        },
-        {
-          "name": "Period 4",
-          "start": "13:35",
-          "end": "15:05"
-        }
+        { "name": "Testing Session 1", "start": "08:00", "end": "09:30" },
+        { "name": "Break", "kind": "break", "start": "09:35", "end": "09:45" },
+        { "name": "Testing Session 2", "start": "09:50", "end": "11:20" },
+        { "name": "Lunch", "kind": "lunch", "start": "11:25", "end": "11:55" },
+        { "name": "Period 3", "start": "12:00", "end": "13:30" },
+        { "name": "Period 4", "start": "13:35", "end": "15:05" }
       ]
     }
   },
 
   "calendar": {
-    "2026-09-07": {
-      "type": "no-school",
-      "name": "Labor Day"
-    },
-    "2026-09-21": {
-      "type": "no-school",
-      "name": "Teacher Work Day"
-    },
-    "2026-10-02": {
-      "type": "schedule",
-      "name": "Early Release",
-      "schedule": "early-release"
-    },
-    "2026-10-09": {
-      "type": "schedule",
-      "name": "State Testing",
-      "schedule": "testing"
-    },
-    "2026-11-25": {
-      "type": "schedule",
-      "name": "Assembly Day",
-      "schedule": "assembly"
-    },
-    "2026-11-26": {
-      "type": "no-school",
-      "name": "Thanksgiving"
-    },
-    "2026-11-27": {
-      "type": "no-school",
-      "name": "Thanksgiving Recess"
-    },
-    "2026-12-23": {
-      "type": "no-school",
-      "name": "Winter Break"
-    },
-    "2026-12-24": {
-      "type": "no-school",
-      "name": "Winter Break"
-    },
-    "2026-12-25": {
-      "type": "no-school",
-      "name": "Winter Break"
-    }
+    "2026-11-26": { "type": "no-school", "name": "Thanksgiving" },
+    "2026-11-27": { "type": "no-school", "name": "Thanksgiving Recess" },
+
+    "2026-12-11": { "type": "schedule", "name": "Winter Assembly", "schedule": "assembly" },
+    "2026-12-18": { "type": "schedule", "name": "Early Release", "schedule": "early-release" },
+
+    "2026-12-21": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-22": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-23": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-24": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-25": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-28": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-29": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-30": { "type": "no-school", "name": "Winter Break" },
+    "2026-12-31": { "type": "no-school", "name": "Winter Break" },
+    "2027-01-01": { "type": "no-school", "name": "New Year's Day" },
+
+    "2027-01-06": { "type": "schedule", "name": "Late Start", "schedule": "late-start" },
+    "2027-01-18": { "type": "no-school", "name": "Martin Luther King Jr. Day" },
+    "2027-02-15": { "type": "no-school", "name": "Presidents' Day" },
+
+    "2027-03-22": { "type": "no-school", "name": "Spring Break" },
+    "2027-03-23": { "type": "no-school", "name": "Spring Break" },
+    "2027-03-24": { "type": "no-school", "name": "Spring Break" },
+    "2027-03-25": { "type": "no-school", "name": "Spring Break" },
+    "2027-03-26": { "type": "no-school", "name": "Spring Break" },
+
+    "2027-04-20": { "type": "schedule", "name": "State Testing", "schedule": "testing" },
+    "2027-05-31": { "type": "no-school", "name": "Memorial Day" }
   },
 
   "announcements": [
@@ -320,14 +132,35 @@
       "message": "Have a great school day!"
     },
     {
+      "title": "Winter Concert",
+      "message": "Band and choir winter concert Thursday at 7 PM in the gym.",
+      "from": "2026-12-07",
+      "until": "2026-12-10"
+    },
+    {
       "title": "Clubs",
       "message": "Check the student activities board for today's meetings.",
-      "until": "2026-10-02"
+      "rotate": true
     },
     {
       "title": "Digital Citizenship",
       "message": "A short reminder: be kind, be safe, be responsible online.",
       "rotate": true
+    },
+    {
+      "title": "Library",
+      "message": "The library is open before school and during lunch. Stop in for a new read!",
+      "rotate": true
+    },
+    {
+      "title": "Lost and Found",
+      "message": "Missing a jacket or water bottle? Check the lost and found outside the main office.",
+      "rotate": true
+    },
+    {
+      "title": "Example (hidden)",
+      "message": "Set hidden to false to show this announcement.",
+      "hidden": true
     }
   ]
 }
