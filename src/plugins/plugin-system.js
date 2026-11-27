@@ -213,6 +213,25 @@ export class PluginSystem {
             // widgets
             addWidget(def) { return self._addWidget(pluginName, def); },
             removeWidget(id) { return self.widgets.delete(id); },
+            /** Merge a patch into an existing widget (or a widget added by another plugin). */
+            modifyWidget(id, patch) {
+                const existing = self.widgets.get(id);
+                if (!existing) return false;
+                self.widgets.set(id, { ...existing, ...patch, schema: { ...existing.schema, ...(patch.schema || {}) } });
+                return true;
+            },
+            /** Wrap a widget's update(): original still runs, then `after` runs. */
+            decorateWidget(id, after) {
+                const existing = self.widgets.get(id);
+                if (!existing || typeof existing.create !== "function") return false;
+                const origCreate = existing.create;
+                existing.create = (config) => {
+                    const instance = origCreate(config);
+                    const origUpdate = instance.update?.bind(instance);
+                    return { ...instance, update(ctx, cfg) { origUpdate?.(ctx, cfg); after?.(ctx, cfg, instance); } };
+                };
+                return true;
+            },
 
             // theming
             addTheme(theme) { return self._addTheme(pluginName, theme); },
@@ -220,17 +239,24 @@ export class PluginSystem {
             // scheduling
             addScheduleKind(name, info = {}) { return self._addScheduleKind(pluginName, name, info); },
             addSchedulePreset(name, preset) { return self._addSchedulePreset(pluginName, name, preset); },
+            removeScheduleKind(name) { return self.scheduleKinds.delete(name); },
+            removeSchedulePreset(name) { return self.schedulePresets.delete(name); },
+            /** Modify an existing plugin-contributed schedule preset/kind. */
+            modifySchedulePreset(name, patch) { const k = name; const cur = self.schedulePresets.get(k); if (cur) { self.schedulePresets.set(k, { ...cur, ...patch }); return true; } return false; },
             addAnnouncement(announcement) { self.announcements.push({ ...announcement, plugin: pluginName }); return announcement; },
+            removeAnnouncement(predicate) { const i = self.announcements.findIndex(predicate); if (i >= 0) self.announcements.splice(i, 1); },
 
             // config
             extendConfig(fn) { self.configTransforms.push({ fn, plugin: pluginName }); },
 
             // server
             addApiRoute(method, path, handler) { self.apiRoutes.push({ method: method.toUpperCase(), path, handler, plugin: pluginName }); },
-            addMiddleware(fn) { self.middlewares.push({ fn, plugin: pluginName }); },
+            removeApiRoute(method, path) { const m = method.toUpperCase(); const i = self.apiRoutes.findIndex((r) => r.method === m && r.path === path); if (i >= 0) self.apiRoutes.splice(i, 1); },
+            addMiddleware(fn) { self.middlewares.push({ fn, plugin: pluginName }); return () => { const i = self.middlewares.findIndex((m) => m.fn === fn); if (i >= 0) self.middlewares.splice(i, 1); }; },
 
             // admin
             addAdminSection(section) { self.adminSections.push({ ...section, plugin: pluginName }); },
+            removeAdminSection(id) { const i = self.adminSections.findIndex((s) => s.id === id); if (i >= 0) self.adminSections.splice(i, 1); },
 
             // commands (e.g. keyboard / CLI / admin actions)
             addCommand(name, fn) { self.commands.set(name, { fn, plugin: pluginName }); },

@@ -66,6 +66,37 @@ test("hooks are chained + errors swallowed", async () => {
     assert.equal(result, 11);
 });
 
+test("modifying: modifyWidget/decorateWidget/remove*", async () => {
+    const sys = new PluginSystem({ logger: { warn() {}, log() {} } });
+    let rendered = false;
+    await sys.register({ name: "a", version: "1" }, (app) => {
+        app.addWidget({ id: "w", name: "W", schema: { a: { type: "boolean", default: true } }, create: () => ({ element: {}, update() { rendered = true; } }) });
+        app.addScheduleKind("exam", { label: "Exam" });
+        app.addSchedulePreset("x", { periods: [] });
+        app.addAdminSection({ id: "sec", title: "S" });
+    });
+    await sys.register({ name: "b", version: "1" }, (app) => {
+        assert.equal(app.modifyWidget("w", { name: "Renamed", schema: { b: { type: "string", default: "" } } }), true);
+        assert.equal(app.decorateWidget("w", () => { rendered = "decorated"; }), true);
+        assert.equal(app.removeScheduleKind("exam"), true);
+        assert.equal(app.modifySchedulePreset("x", { name: "X2" }), true);
+        assert.equal(app.removeSchedulePreset("x"), true);
+        app.addApiRoute("GET", "/api/t", () => {});
+        app.removeApiRoute("GET", "/api/t");
+        app.removeAdminSection("sec");
+    });
+    const w = sys.widgets.get("w");
+    assert.equal(w.name, "Renamed");
+    assert.ok(w.schema.a && w.schema.b); // merged schema
+    assert.equal(sys.scheduleKinds.has("exam"), false);
+    assert.equal(sys.schedulePresets.has("x"), false);
+    assert.equal(sys.apiRoutes.length, 0);
+    assert.equal(sys.adminSections.length, 0);
+    // decorated update runs original + after
+    w.create().update({}, {});
+    assert.equal(rendered, "decorated");
+});
+
 test("plugin-registered schedule kind passes validation", () => {
     KINDS.assembly = "Assembly";
     const cfg = {
