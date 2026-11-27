@@ -22,6 +22,7 @@ import { configureIcons, loadIcons } from "./utils/icons.js";
 import { registerBuiltinWidgets } from "./widgets/builtin/index.js";
 import { createController } from "./widgets/controller.js";
 import { loadClientPlugins } from "./plugins/client-loader.js";
+import { initShortcuts, toggleShortcuts } from "./components/shortcuts.js";
 
 let config = null;
 let widgets = null;
@@ -160,6 +161,8 @@ async function start() {
 
     setupFullscreen();
     setupKeyboardShortcuts();
+    initShortcuts();
+    document.getElementById("help-button")?.addEventListener("click", toggleShortcuts);
 
     setInterval(render, 1000);
 }
