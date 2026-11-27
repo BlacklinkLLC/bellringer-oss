@@ -1,160 +1,118 @@
-/* ---------------------------------------------
-   NOVA bridge.
+/* =====================================================================
+   NOVA bridge — use NOVA properly, don't fight it.
+   https://nova.blacklink.net/guidelines
 
-   BellRinger Open uses Blacklink's NOVA UI v2.0 design system
-   (https://nova.blacklink.net): full nova-main.css + Blacklink Icons, plus
-   components (buttons, cards, form fields, toggles, badges, progress, tabs,
-   footer). This file is loaded AFTER NOVA so it can bridge + override.
+   nova-main.css (NOVA v2.0, loaded first) provides the official dark-first
+   tokens + reset + components. This file is loaded after app styles and:
 
-   NOVA's components are written against CSS custom properties
-   (--surface, --accent, --border, ...). This file supplies them from
-   BellRinger's own theme tokens, so NOVA controls follow the light/dark
-   theme, high-contrast, and the accent color a user picks, and it neutralizes
-   the few NOVA globals that would clash with the app's own layout.
---------------------------------------------- */
+   1. does NOT override NOVA's token values (--bg/--surface/--sur2/--sur3/
+      --border/--border2/--text/--muted/--accent/--accent-d/--accent-soft/
+      --success/--danger/--blue/--radius/--font-* stay NOVA's);
+   2. maps BellRinger's legacy token names ONTO NOVA (one source of truth);
+   3. layers app-only extras (light theme, custom accent, high-contrast);
+   4. re-asserts app layout neutralization against NOVA's global reset;
+   5. provides an offline `@layer nova-fallback` if NOVA can't be reached.
 
+   Attribution (required): "NOVA UI by Blacklink, Inc. ©2026" in footer.
+   ===================================================================== */
+
+/* --- map legacy app tokens onto NOVA (do not redefine NOVA tokens) --- */
 :root {
-    --surface: #0f0f1a;
-    --sur2: #141420;
-    --sur3: #191928;
-    --border: #1e1e30;
-    --border2: #252538;
-    --text: var(--ink);
-    --muted: var(--ink-dim);
-    --accent: var(--amber);
-    --accent-d: color-mix(in srgb, var(--amber) 78%, black);
-    --accent-soft: var(--amber-dim);
-    --radius: 13px;
+    --ink: var(--text);
+    --ink-dim: var(--muted-strong, var(--muted));
+    --ink-faint: var(--muted);
+    --line: var(--border);
+    --line-soft: var(--border);
+    --panel: var(--surface);
+    --panel-2: var(--sur2);
+
+    /* accent: app reads --amber; NOVA reads --accent. Keep in sync. */
+    --amber: var(--accent);
+    --amber-dim: var(--accent-soft);
+    --amber-glow: var(--accent-glow, rgba(255, 176, 32, 0.55));
+    --on-amber: #08080f;           /* NOVA puts near-black on amber */
+    --sage: var(--success);
+    --app-danger: var(--danger);   /* don't shadow NOVA --danger */
+
+    /* type: NOVA provides --font-display/--font-body/--font-code; app reads --font-ui + --font-code. */
 }
 
-html[data-theme="light"] {
-    --surface: #fffdf8;
-    --sur2: #f0ebe0;
-    --sur3: #e7e1d3;
-    --border: rgba(33, 30, 24, 0.2);
-    --border2: rgba(33, 30, 24, 0.3);
-}
+/* NOTE: app's main.css defines legacy tokens itself; those still drive the
+   app. The mappings above make NOVA components pick up app values. We avoid
+   clobbering NOVA-only names like --surface/--accent at :root here. */
 
-/* NOVA assumes a dark page; correct the few places that don't adapt. */
-/* NOVA's neutral button is a 3% white wash, invisible on a light page. */
-html[data-theme="light"] .btn:not(.btn-primary):not(.btn-danger):not(.btn-subtle) {
-    background: var(--sur2);
-}
+/* --- app layout neutralization vs NOVA global reset (also in main.css) --- */
+body { display: block; align-items: stretch; justify-content: flex-start; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-.btn:hover {
-    border-color: var(--border2);
-}
-
-.btn-primary,
-.btn-primary:hover {
-    color: var(--on-amber);
-}
-
-.btn-primary:hover {
-    background: color-mix(in srgb, var(--amber) 88%, white);
-    border-color: color-mix(in srgb, var(--amber) 88%, white);
-}
-
-.toggle-item.checked {
-    border-color: var(--amber);
-    background: var(--amber-dim);
-}
-
-/* NOVA labels forms in DM Mono; the dashboard stays on its own type scale. */
-.btn,
-.form-hint,
-.field label,
-.form-label,
-.field input,
-.field textarea,
-.field select,
-.toggle-item {
+/* --- keep NOVA controls in app fonts + accent --- */
+.btn, .form-hint, .field label, .form-label, .field input, .field textarea,
+.field select, .toggle-item, .chip, .badge-pill, .micro, .caption {
     font-family: var(--font-ui);
 }
 
+/* NOVA .btn uses --accent; ensure app accent wins + readable ink on it. */
+.btn-primary, .btn.primary, .btn-primary:hover, .btn.primary:hover { color: var(--on-amber); }
+.btn-primary, .btn.primary { background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover, .btn.primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, white);
+    border-color: color-mix(in srgb, var(--accent) 88%, white);
+}
+.btn-subtle, .btn.subtle { background: var(--sur2); color: var(--muted-strong, var(--muted)); }
+.btn-danger, .btn.danger { color: var(--danger); }
+
+/* mono icons inherit text color + scale with font-size (NOVA) */
+blacklink-icon { vertical-align: -0.125em; }
+.btn blacklink-icon { margin-right: 8px; }
+
+.toggle-item.checked { border-color: var(--accent); background: var(--accent-soft); }
+
 /* ---------------------------------------------
-   Fallback.
-   If the NOVA stylesheets can't be reached (offline, blocked CDN) the
-   customize drawer must still be usable. Unlayered NOVA rules always beat
-   layered ones, so these only apply when NOVA is absent.
---------------------------------------------- */
+   Light theme (app addon on top of NOVA dark-first).
+   --------------------------------------------- */
+html[data-theme="light"] {
+    --bg: #f6f3ec;
+    --surface: #fffdf8; --sur2: #f0ebe0; --sur3: #e7e1d3;
+    --border: rgba(33,30,24,0.18); --border2: rgba(33,30,24,0.28);
+    --text: #211e18; --muted: #6b665b; --muted-strong: #3a362d;
+    --ink: #211e18; --ink-dim: rgba(33,30,24,0.78); --ink-faint: rgba(33,30,24,0.62);
+    --line: rgba(33,30,24,0.16); --line-soft: rgba(33,30,24,0.09);
+    --panel: rgba(33,30,24,0.03);
+    --amber: #a86f00; --accent: #a86f00; --accent-soft: rgba(168,111,0,0.12);
+    color-scheme: light;
+}
 
+/* high contrast */
+@media (prefers-contrast: more) {
+    :root { --border: rgba(255,255,255,0.35); --border2: rgba(255,255,255,0.45); }
+    html[data-theme="light"] { --border: rgba(33,30,24,0.45); --border2: rgba(33,30,24,0.55); }
+}
+
+/* ---------------------------------------------
+   Offline fallback: if NOVA can't be reached, app still usable.
+   Unlayered NOVA rules win when present; this layer only applies otherwise.
+   --------------------------------------------- */
 @layer nova-fallback {
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 14px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--sur2);
-        color: var(--ink);
-        font: inherit;
-        font-size: 0.82rem;
-        cursor: pointer;
-    }
-
-    .btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-
-    .btn-primary {
-        background: var(--amber);
-        border-color: var(--amber);
-        color: var(--on-amber);
-        font-weight: 700;
-    }
-
-    .btn-danger {
-        color: var(--danger);
-    }
-
-    .btn-subtle {
-        background: transparent;
-    }
-
-    .field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .field label,
-    .form-label {
-        font-size: 0.72rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--ink-dim);
-    }
-
-    .field input,
-    .field select,
-    .field textarea,
-    .form-input {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--sur2);
-        color: var(--ink);
-        font: inherit;
-    }
-
-    .toggle-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--sur2);
-        cursor: pointer;
-    }
-
-    .form-hint {
-        font-size: 0.78rem;
-        color: var(--ink-dim);
-    }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        padding:11px 14px; border:1px solid var(--border,#1e1e30); border-radius:12px;
+        background:rgba(255,255,255,0.03); color:var(--text,#e8e8f0); font:inherit; cursor:pointer; }
+    .btn:hover { border-color: var(--border2,#252538); }
+    .btn-primary, .btn.primary { background:var(--accent,#ffb020); border-color:var(--accent,#ffb020); color:#08080f; font-weight:700; }
+    .btn-subtle, .btn.subtle { background:var(--sur2,#141420); color:var(--muted,#555570); }
+    .btn-danger, .btn.danger { color:var(--danger,#ff6f71); }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .card { background:var(--surface,#0f0f1a); border:1px solid var(--border,#1e1e30); border-radius:var(--radius,13px); padding:22px; }
+    .badge-pill { display:inline-flex; padding:5px 10px; border-radius:999px; font-size:10px; border:1px solid var(--border,#1e1e30); }
+    .chip { display:inline-flex; padding:0 8px; min-height:24px; border-radius:999px; border:1px solid var(--border,#1e1e30); font-size:10px; }
+    .field { display:flex; flex-direction:column; gap:6px; }
+    .field input, .field textarea, .field select, .form-input { width:100%; padding:10px 12px; border:1px solid var(--border,#1e1e30); border-radius:12px; background:var(--sur2,#141420); color:var(--text,#e8e8f0); font:inherit; }
+    .toggle-item { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--border,#1e1e30); border-radius:12px; background:var(--sur2,#141420); }
+    /* NOVA typography fallback */
+    .section-title { font-size:24px; font-weight:700; letter-spacing:-.03em; }
+    .subsection-title { font-size:18px; font-weight:700; letter-spacing:-.03em; }
+    .card-title { font-size:16px; font-weight:800; letter-spacing:-.3px; }
+    .body-secondary { font-size:13px; line-height:1.65; color:var(--muted,#555570); }
+    .caption { font-size:12px; } .micro { font-size:10px; text-transform:uppercase; }
+    .gap-sm { gap:12px; } .gap-md { gap:16px; } .stack-md { display:grid; gap:16px; }
 }

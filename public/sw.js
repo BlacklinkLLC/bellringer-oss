@@ -7,7 +7,7 @@
  * response as an offline fallback.
  */
 
-const VERSION = "bellringer-open-v5";
+const VERSION = "bellringer-open-v6";
 
 // Blacklink CDN hosts whose assets (icon library, NOVA component CSS) are
 // cached at runtime so they keep working offline.
@@ -76,7 +76,8 @@ const CORE_ASSETS = [
   "/src/plugins/plugin-system.js",
   "/src/auth/session.js",
   "/fonts/Syne-Variable.woff2",
-  "/fonts/GoogleSansFlex-Variable.woff2",
+  "/fonts/GoogleSans-Variable.woff2",
+  "/fonts/GoogleSansCode-Variable.woff2",
   "/admin",
   "/admin/admin.js"
 ];

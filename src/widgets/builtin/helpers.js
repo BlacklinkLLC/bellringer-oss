@@ -6,7 +6,7 @@ import { createIcon } from "../../utils/icons.js";
 /** A standard panel with an optional heading and library icon. */
 export function makePanel(className, headingText, iconName) {
     const root = createElement("section", `panel ${className}`);
-    const heading = createElement("h3", "widget-title");
+    const heading = createElement("h3", "widget-title subsection-title");
     if (iconName) {
         heading.appendChild(createIcon(iconName, "widget-title-icon"));
     }
