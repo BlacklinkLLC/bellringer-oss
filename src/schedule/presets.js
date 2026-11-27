@@ -16,6 +16,28 @@ export const KINDS = {
 
 export const DEFAULT_KIND = "class";
 
+/** Built-in kinds; plugins can add more with registerKind(). */
+export function registerKind(name, info = {}) {
+    if (!name || typeof name !== "string") {
+        throw new Error("registerKind(name, info) needs a non-empty name.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(KINDS, name)) {
+        KINDS[name] = info.label || name;
+    }
+    KIND_INFO[name] = { icon: info.icon || null, label: info.label || name, ...info };
+    return name;
+}
+
+/** Extra metadata (icon, label) for kinds, incl. plugin-registered ones. */
+export const KIND_INFO = Object.assign(Object.create(null), {
+    class: { icon: "GradCap", label: "Class" },
+    homeroom: { icon: "Home", label: "Homeroom" },
+    lunch: { icon: "ForkAndSpoon", label: "Lunch" },
+    passing: { icon: "Speedometer", label: "Passing" },
+    break: { icon: "Clock", label: "Break" },
+    advisory: { icon: "Messages", label: "Advisory" }
+});
+
 export function normalizeKind(period) {
     const kind = period && period.kind;
     return Object.prototype.hasOwnProperty.call(KINDS, kind) ? kind : DEFAULT_KIND;

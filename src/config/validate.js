@@ -7,6 +7,7 @@
  */
 
 import { normalizeConfig } from "./defaults.js";
+import { KINDS } from "../schedule/presets.js";
 
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -106,7 +107,7 @@ function validatePeriod(period, index, scheduleKey, out) {
         out.push(`${label} ("${period.name || "?"}") ends before it starts: ${period.start} -> ${period.end}.`);
     }
 
-    if (period.kind !== undefined && !["class", "homeroom", "lunch", "break", "advisory", "passing"].includes(period.kind)) {
+    if (period.kind !== undefined && !Object.prototype.hasOwnProperty.call(KINDS, period.kind)) {
         out.push(`${label} ("${period.name || "?"}") has an unknown kind: "${period.kind}".`);
     }
 }

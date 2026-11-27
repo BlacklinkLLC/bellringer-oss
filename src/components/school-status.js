@@ -7,6 +7,7 @@
  */
 
 import { qs, setText, announce } from "../utils/dom.js";
+import { iconForState } from "../utils/icons.js";
 
 const BADGE_LABELS = {
     "before-school": "Before School",
@@ -34,6 +35,12 @@ export function renderSchoolStatus({ config, snapshot }) {
     badge.hidden = false;
     badge.dataset.state = snapshot.stateKey;
     setText(text, BADGE_LABELS[snapshot.stateKey] || snapshot.stateLabel);
+
+    // state icon (Blacklink library)
+    const statusIcon = qs("#status-icon");
+    if (statusIcon) {
+        statusIcon.setAttribute("name", iconForState(snapshot.stateKey));
+    }
 
     const message = snapshot.currentBlock
         ? `Now: ${snapshot.stateLabel}.`

@@ -1,0 +1,10 @@
+{
+  "name": "today-summary",
+  "version": "1.0.0",
+  "title": "Today at a glance",
+  "description": "A Nova stat grid: periods, instructional minutes, lunch, schedule, next school day.",
+  "main": "index.js",
+  "client": "client.js",
+  "provides": { "widgets": ["today-summary"] },
+  "builtin": true
+}

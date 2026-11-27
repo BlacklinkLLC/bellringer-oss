@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrator · BellRinger Open</title>
+<meta name="theme-color" content="#0a0a10">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdn.blacklink.net; style-src 'self' https://nova.blacklink.net 'unsafe-inline'; img-src 'self' data: https://cdn.blacklink.net; connect-src 'self' https://cdn.blacklink.net https://nova.blacklink.net; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://nova.blacklink.net/nova-main.css" crossorigin="anonymous">
+<script type="module" src="https://cdn.blacklink.net/blacklink-icons.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="/src/styles/main.css">
+<link rel="stylesheet" href="/src/styles/themes.css">
+<link rel="stylesheet" href="/src/styles/nova-bridge.css">
+<link rel="stylesheet" href="/src/styles/admin.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="btn btn-subtle" href="/"><blacklink-icon name="ChevronDown" variant="mono" class="icon-right" aria-hidden="true"></blacklink-icon> Dashboard</a>
+  <div class="brand-text"><span class="eyebrow">BELLRINGER OPEN</span><h1>Administrator Panel</h1></div>
+  <button id="logout-button" class="btn btn-subtle" type="button" hidden><blacklink-icon name="Exit" variant="mono" aria-hidden="true"></blacklink-icon> Sign out</button>
+</header>
+
+<main class="site-main admin-main">
+  <!-- Login gate -->
+  <section id="login-view" class="card admin-login" hidden>
+    <h2 class="section-title">Administrator sign in</h2>
+    <p class="form-hint">Self-hosted account. First registered user becomes administrator.</p>
+    <div class="field"><label for="login-user">Username or email</label><input id="login-user" class="form-input" autocomplete="username"></div>
+    <div class="field"><label for="login-pass">Password</label><input id="login-pass" class="form-input" type="password" autocomplete="current-password"></div>
+    <div id="login-error" class="form-hint" style="color:var(--danger)"></div>
+    <div class="btn-group">
+      <button id="login-button" class="btn primary" type="button"><blacklink-icon name="Key" variant="mono" aria-hidden="true"></blacklink-icon> Sign in</button>
+      <a id="saml-button" class="btn" href="/auth/saml/login?relayState=/admin"><blacklink-icon name="Shield" variant="mono" aria-hidden="true"></blacklink-icon> Sign in with SAML SSO</a>
+      <button id="register-button" class="btn" type="button">Register first admin</button>
+    </div>
+  </section>
+
+  <!-- Admin app -->
+  <section id="admin-view" hidden>
+    <div class="tab-nav" role="tablist" id="admin-tabs">
+      <button class="tab-nav-item active" data-tab="config" role="tab"><blacklink-icon name="Document" variant="mono" aria-hidden="true"></blacklink-icon> Config</button>
+      <button class="tab-nav-item" data-tab="plugins" role="tab"><blacklink-icon name="Puzzle" variant="mono" aria-hidden="true"></blacklink-icon> Plugins</button>
+      <button class="tab-nav-item" data-tab="users" role="tab"><blacklink-icon name="Users" variant="mono" aria-hidden="true"></blacklink-icon> Users</button>
+      <button class="tab-nav-item" data-tab="auth" role="tab"><blacklink-icon name="Shield" variant="mono" aria-hidden="true"></blacklink-icon> Auth &amp; SAML</button>
+      <button class="tab-nav-item" data-tab="system" role="tab"><blacklink-icon name="Server" variant="mono" aria-hidden="true"></blacklink-icon> System</button>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="tab-panel" data-panel="config">
+      <div class="sec-panel-head"><h2 class="sec-panel-title">Configuration</h2><span id="config-path" class="form-hint"></span></div>
+      <p class="form-hint">Editing <code>config.json</code> (headless config). Validated before saving; applies on next reload. See <code>/api/admin/config</code>.</p>
+      <textarea id="config-editor" class="form-input admin-editor" spellcheck="false"></textarea>
+      <div id="config-errors" class="admin-errors"></div>
+      <div class="btn-group">
+        <button id="config-validate" class="btn" type="button"><blacklink-icon name="CheckCircle" variant="mono" aria-hidden="true"></blacklink-icon> Validate</button>
+        <button id="config-save" class="btn primary" type="button"><blacklink-icon name="Copy" variant="mono" aria-hidden="true"></blacklink-icon> Save</button>
+        <button id="config-reload" class="btn" type="button"><blacklink-icon name="Refresh" variant="mono" aria-hidden="true"></blacklink-icon> Reload</button>
+      </div>
+      <div id="config-status" class="form-hint"></div>
+    </div>
+
+    <!-- PLUGINS -->
+    <div class="tab-panel" data-panel="plugins" hidden>
+      <div class="sec-panel-head"><h2 class="sec-panel-title">Plugins</h2><span id="plugin-count" class="chip"></span></div>
+      <p class="form-hint">Built-in + installable plugins. Drop a folder in <code>plugins/</code> or <code>npm install bellringer-plugin-…</code>. Provides widgets, themes, schedule kinds, API routes, admin sections, config transforms.</p>
+      <div id="plugins-list" class="item-list"></div>
+      <div id="plugin-sections" class="sec-stack"></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-panel" data-panel="users" hidden>
+      <div class="sec-panel-head"><h2 class="sec-panel-title">Users</h2></div>
+      <div class="sec-panel card" style="margin-bottom:14px">
+        <h3 class="subsection-title">Create user</h3>
+        <div class="form-grid">
+          <div class="field"><label>Username</label><input id="new-user-name" class="form-input"></div>
+          <div class="field"><label>Email</label><input id="new-user-email" class="form-input" type="email"></div>
+          <div class="field"><label>Password</label><input id="new-user-pass" class="form-input" type="password"></div>
+          <div class="field"><label>Roles (comma)</label><input id="new-user-roles" class="form-input" value="user"></div>
+        </div>
+        <button id="create-user" class="btn primary" type="button" style="margin-top:10px"><blacklink-icon name="Plus" variant="mono" aria-hidden="true"></blacklink-icon> Create</button>
+      </div>
+      <div id="users-list" class="item-list"></div>
+    </div>
+
+    <!-- AUTH -->
+    <div class="tab-panel" data-panel="auth" hidden>
+      <div class="sec-panel-head"><h2 class="sec-panel-title">Self-hosted auth &amp; SAML 2.0 SSO</h2></div>
+      <div class="sec-panel card" style="margin-bottom:14px">
+        <label class="toggle-item"><input type="checkbox" id="auth-allow-registration"> Allow self-registration</label>
+        <p class="form-hint">SP metadata for your IdP: <code id="saml-metadata-url"></code></p>
+        <p class="form-hint">ACS URL: <code id="saml-acs-url"></code> · Entity ID: <code id="saml-entity-id"></code></p>
+      </div>
+      <div class="sec-panel card" style="margin-bottom:14px">
+        <h3 class="subsection-title">SAML Identity Provider</h3>
+        <label class="toggle-item"><input type="checkbox" id="saml-enabled"> Enable SAML SSO</label>
+        <div class="field"><label>IdP SSO URL (HTTP-Redirect)</label><input id="saml-idp-sso" class="form-input" placeholder="https://idp.example.com/sso"></div>
+        <div class="field"><label>IdP Issuer / Entity ID</label><input id="saml-idp-issuer" class="form-input"></div>
+        <div class="field"><label>IdP signing certificate (PEM or base64 X509)</label><textarea id="saml-idp-cert" class="form-input" rows="4" placeholder="-----BEGIN CERTIFICATE-----…"></textarea></div>
+        <div class="field"><label>SP Entity ID (blank = auto)</label><input id="saml-entity" class="form-input"></div>
+        <div class="field"><label>ACS URL (blank = auto)</label><input id="saml-acs" class="form-input"></div>
+        <div class="field"><label>NameID format</label><input id="saml-nameid" class="form-input" value="urn:oasis:names:tc:SAML:2.0:nameid-format:emailAddress"></div>
+        <div class="field"><label>Role attribute</label><input id="saml-role-attr" class="form-input" value="role"></div>
+        <div class="field"><label>Admin roles (comma)</label><input id="saml-admin-roles" class="form-input" value="admin"></div>
+        <label class="toggle-item"><input type="checkbox" id="saml-autoprovision" checked> Auto-provision users on first SAML login</label>
+        <button id="save-auth" class="btn primary" type="button" style="margin-top:10px"><blacklink-icon name="Copy" variant="mono" aria-hidden="true"></blacklink-icon> Save auth &amp; SAML</button>
+      </div>
+    </div>
+
+    <!-- SYSTEM -->
+    <div class="tab-panel" data-panel="system" hidden>
+      <div id="system-info" class="overview-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer bl-global-footer"><div class="bl-global-footer-copy"><strong>NOVA UI by Blacklink, Inc. &copy;2026</strong> · <a href="https://nova.blacklink.net" rel="noopener">nova.blacklink.net</a></div></footer>
+
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

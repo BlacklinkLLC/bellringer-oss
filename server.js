@@ -9,6 +9,10 @@ import http from "node:http";
 import os from "node:os";
 import { createStaticHandler } from "./server/static.js";
 import { createApiHandler } from "./server/api.js";
+import { createAuthHandler } from "./server/auth.js";
+import { createAdminHandler } from "./server/admin.js";
+import { PluginSystem } from "./src/plugins/plugin-system.js";
+import { loadServerPlugins } from "./server/plugins.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
@@ -94,8 +98,27 @@ function networkAddresses() {
 // Server
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Plugins + handlers
+// ---------------------------------------------------------------------------
+
+const plugins = new PluginSystem({ logger: console });
 const serveStatic = createStaticHandler();
-const handleApi = createApiHandler();
+let handleApi = createApiHandler({ plugins });
+const handleAuth = createAuthHandler();
+const handleAdmin = createAdminHandler({ plugins });
+
+async function runMiddleware(req, res, url) {
+    for (const { fn } of plugins.middlewares) {
+        try {
+            const handled = await fn(req, res, url);
+            if (handled === true || res.writableEnded) return true;
+        } catch (error) {
+            console.error("plugin middleware error:", error);
+        }
+    }
+    return false;
+}
 
 const server = http.createServer(async (req, res) => {
     const start = process.hrtime.bigint();
@@ -108,6 +131,33 @@ const server = http.createServer(async (req, res) => {
                 `${url.pathname}${url.search}  ${c.dim(ms.toFixed(1) + "ms")}`
         );
     });
+
+    // plugin middleware can intercept anything
+    if (await runMiddleware(req, res, url)) return;
+
+    // admin panel API (auth-gated inside)
+    if (url.pathname.startsWith("/api/admin/")) {
+        try {
+            await handleAdmin(req, res, url);
+        } catch (error) {
+            res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, error: "Internal server error." }));
+            console.error(`${timestamp()}  ${c.red("✖ Admin error:")}`, error);
+        }
+        return;
+    }
+
+    // self-hosted auth + SAML SSO
+    if (url.pathname.startsWith("/auth/")) {
+        try {
+            await handleAuth(req, res, url);
+        } catch (error) {
+            res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+            res.end(JSON.stringify({ ok: false, error: "Internal server error." }));
+            console.error(`${timestamp()}  ${c.red("✖ Auth error:")}`, error);
+        }
+        return;
+    }
 
     if (url.pathname === "/healthz" || url.pathname.startsWith("/api/")) {
         try {
@@ -132,7 +182,18 @@ server.on("error", (error) => {
     process.exit(1);
 });
 
-server.listen(PORT, HOST, printBanner);
+async function start() {
+    try {
+        await loadServerPlugins(plugins, { logger: console });
+        handleApi = createApiHandler({ plugins });
+        console.log(`[plugins] loaded ${plugins.plugins.size} plugin(s)`);
+    } catch (error) {
+        console.error("[plugins] failed to load:", error);
+    }
+    server.listen(PORT, HOST, printBanner);
+}
+
+start();
 
 // ---------------------------------------------------------------------------
 // Graceful shutdown

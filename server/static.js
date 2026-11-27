@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const SRC_DIR = path.join(ROOT, "src");
+const PLUGINS_DIR = path.join(ROOT, "plugins");
 
 const MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -25,7 +26,10 @@ const MIME_TYPES = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".ico": "image/x-icon",
-    ".txt": "text/plain; charset=utf-8"
+    ".txt": "text/plain; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".ttf": "font/ttf"
 };
 
 const ROOT_ALIASES = {
@@ -33,12 +37,16 @@ const ROOT_ALIASES = {
     "/index.html": "index.html",
     "/sw.js": "sw.js",
     "/manifest.json": "manifest.json",
-    "/favicon.svg": "icons/favicon.svg"
+    "/favicon.svg": "icons/favicon.svg",
+    "/admin": "admin/index.html",
+    "/admin/": "admin/index.html",
+    "/admin/index.html": "admin/index.html"
 };
 
 // URL prefix -> filesystem root. Match order matters (longest prefix first).
 const MOUNTS = [
     { prefix: "/src/", dir: SRC_DIR },
+    { prefix: "/plugins/", dir: PLUGINS_DIR },
     { prefix: "/", dir: PUBLIC_DIR }
 ];
 
@@ -56,7 +64,9 @@ const SECURITY_HEADERS = {
         "connect-src 'self' https://cdn.blacklink.net https://nova.blacklink.net",
         "font-src 'self'",
         "base-uri 'self'",
-        "form-action 'none'",
+        // SAML SSO needs to POST assertions to our ACS; admin forms POST to us.
+        // Restricted to same-origin so forms can't be retargeted off-site.
+        "form-action 'self'",
         "frame-ancestors 'self'"
     ].join("; ")
 };

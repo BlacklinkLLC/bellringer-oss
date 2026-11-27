@@ -1,0 +1,10 @@
+/* Administrator Panel styles (Nova-based). */
+
+.admin-main { max-width: 1100px; margin: 0 auto; padding: 24px; width: 100%; }
+.admin-login { max-width: 460px; margin: 48px auto; padding: 28px; display: grid; gap: 12px; }
+.admin-editor { width: 100%; min-height: 420px; font-family: var(--font-code, ui-monospace, monospace); font-size: 12.5px; line-height: 1.55; white-space: pre; tab-size: 2; }
+.admin-errors { margin: 10px 0; }
+.tab-panel { margin-top: 18px; }
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+.site-footer { margin-top: 32px; }
+.icon-right { transform: rotate(-90deg); }

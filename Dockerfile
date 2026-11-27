@@ -23,10 +23,16 @@ COPY server.js server.js
 COPY server/ server/
 COPY src/ src/
 COPY public/ public/
+COPY plugins/ plugins/
 COPY config.json config.json
 COPY package.json package.json
 
-# Run as an unprivileged user. The app only reads these files.
+# Runtime data (users, sessions, auth config, plugin state) — self-hosted, no DB.
+ENV BELLRINGER_DATA_DIR=/app/data
+VOLUME ["/app/data"]
+
+# Run unprivileged. The Administrator Panel writes config.json + data/, so let `node` own them.
+RUN mkdir -p /app/data && chown -R node:node /app
 USER node
 
 EXPOSE 3000

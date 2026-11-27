@@ -1,0 +1,10 @@
+{
+  "name": "day-progress",
+  "version": "1.0.0",
+  "title": "School Day Progress",
+  "description": "A widget showing how far through the school day we are, as a Nova progress bar.",
+  "main": "index.js",
+  "client": "client.js",
+  "provides": { "widgets": ["day-progress"] },
+  "builtin": true
+}

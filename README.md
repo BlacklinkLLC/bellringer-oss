@@ -451,6 +451,91 @@ BellRinger Open is released under the **MIT License**. See [`LICENSE`](LICENSE).
 
 ## About Blacklink
 
+## Plugin system
+
+BellRinger Open is extensible. A **plugin** (folder in `plugins/` or an
+installed `bellringer-plugin-*` package) exports `activate(app)` and can add:
+
+- **widgets** (`app.addWidget`) shipped as ESM `client.js` — progress bars,
+  stats, anything; widget schema-driven settings; safe isolation.
+- **themes** (`app.addTheme`), **schedule kinds** (`app.addScheduleKind`),
+  **schedule presets** (`app.addSchedulePreset`), **announcements**,
+  **config transforms** (`app.extendConfig`), **API routes**, **middleware**,
+  **Administrator Panel sections**, **commands**, and **lifecycle hooks**.
+
+Built-in, installable plugins ship in `plugins/` (`day-progress`,
+`today-summary`, `extra-schedule-kinds`, `admin-note`). See
+[`plugins/README.md`](plugins/README.md). Manage plugins from the
+**Administrator Panel → Plugins** tab. `GET /api/plugins`,
+`GET /api/admin/plugins`, `POST /api/admin/plugins/:name/enable|disable`.
+
+## Icons (Blacklink Icons + NOVA)
+
+Uses **[Blacklink Icons](https://cdn.blacklink.net/blacklink-icons.js)** v1.2 —
+a ~200-icon library. Loaded as a NOVA `<blacklink-icon>` custom element
+(`name`, `variant="color|black|white|mono"`, `size`, `label`) and via
+`src/utils/icons.js` (`createIcon`, `createGlyph`, `getIcon`, `hasIcon`,
+`iconNames`, `searchIcons`, `getIconSet`, `getInlineSvg`, `getDataUri`,
+`fetchIconSvg`, `preloadIcons`, `loadIcons`, `configureIcons`,
+`iconForKind`, `iconForState`, `KIND_ICONS`, `STATE_ICONS`). Period kinds and
+school states get icons; plugin kinds can carry their own. Disable with
+`settings.cdnIcons: false`; the app works offline without it. No Google
+Fonts / external CDN — fonts (`Syne`, `Google Sans Flex`) are **self-hosted**
+in `public/fonts/`.
+
+## NOVA UI
+
+Built on **[NOVA UI v2.0 by Blacklink, Inc.](https://nova.blacklink.net)**
+(`nova-main.css` + Blacklink Icons, loaded as designed) with app tokens +
+theming layered on top (`nova-bridge.css`); offline fallback in
+`@layer nova-fallback`. NOVA components (buttons, cards, fields, toggles,
+badges/chips, progress, tabs, footer…) are used throughout. Light/dark/system,
+accent, density, heading font, reduced-motion remain. (Note: Nova's docs
+reference `cdn.blacklink.net/nova/nova.js`, which currently 404s; NOVA works
+with `nova-main.css` + `blacklink-icons.js` without it.)
+
+## Authentication (self-hosted) + SAML 2.0 SSO
+
+Optional, dependency-free, no external service. Stored in `data/` (never
+served); no database. `scrypt` password hashing; server-side sessions
+(`HttpOnly`, `SameSite=Lax` cookie); roles (`admin`, `user`, …); first
+registered user becomes **administrator**.
+
+**Routes:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`,
+`GET /auth/me`, `GET /auth/users`, **SAML:** `GET /auth/saml/metadata`,
+`GET /auth/saml/login`, `POST /auth/saml/acs` (+GET), RelayState-safe.
+
+**SAML 2.0 Service Provider:** SP metadata, AuthnRequest (HTTP-Redirect,
+deflated), `POST/GET` ACS, **XML-DSIG signature verification**
+(exclusive-c14n + enveloped transform, RSA-SHA1/256/512, ECDSA, SHA1/256/512,
+X509 cert / embedded cert / IdP metadata cert), Conditions (NotBefore/
+NotOnOrAfter, clock skew), Audience, Recipient, InResponseTo, Issuer, Success
+status, no XXE. **Signed assertions required.** Connect any standards IdP
+(Okta, Azure AD/Entra, Keycloak, Shibboleth, another BellRinger…) — see
+**Administrator Panel → Auth & SAML** or `data/auth.json`. SAML attributes
+can grant admin; auto-provisioning. `form-action 'self'` + CSP allow SAML POST.
+
+## Administrator Panel
+
+`/admin` (NOVA). Sign in (local admin, or **SAML SSO**). From inside the web
+page edit a **headless** `config.json` (validated + atomically saved; hot
+reload), manage **plugins** (enable/disable + plugin sections), manage
+**users** (create/roles/password/delete), configure **auth & SAML**, view
+**system**. Admin-only. `GET/PUT /api/admin/config`, `POST
+/api/admin/config/validate`, `GET/PUT /api/admin/auth`, `/api/admin/users*`,
+`/api/admin/plugins*`, `/api/admin/system`, `/api/admin/sections`. Set env
+`BELLRINGER_CONFIG_PATH`, `BELLRINGER_DATA_DIR`, `BELLRINGER_PLUGINS_DIR`.
+
+## Display mode + accessibility + shortcuts
+
+Display mode `/?mode=display` (`d` toggles, Esc exits). **Fullscreen** (`f`),
+**Customize** (`c`). Keyboard-operable, screen-reader live regions, skip link,
+focus rings, reduced-motion, high-contrast, self-hosted fonts, offline PWA,
+no external font/CDN requirement for the app shell (Blacklink CDN/NOVA are
+progressive enhancements).
+
+
+
 BellRinger Open is developed by **Blacklink, Inc.**
 
 **Learning today, Leading tomorrow.**

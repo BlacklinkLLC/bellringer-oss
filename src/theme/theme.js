@@ -71,3 +71,42 @@ export function initTheme(themeSetting) {
     // Allows the SPA shell to keep theme matching without a hard reload.
     window.__bellringerThemeCleanup = stopWatchingSystem;
 }
+
+/* ------------------------- plugin-contributed themes ------------------------ */
+
+const pluginThemes = new Map();
+
+/**
+ * Register a theme contributed by a plugin. `{ id, label, dataTheme?, cssUrl?, vars? }`.
+ * - dataTheme: which base ("light"|"dark") accessibility tokens to inherit
+ * - cssUrl: stylesheet to inject
+ * - vars: { "--amber": "#...", ... } applied to <html> when active
+ */
+export function registerTheme(theme) {
+    if (!theme || !theme.id) throw new Error("registerTheme needs { id }.");
+    pluginThemes.set(theme.id, theme);
+    if (theme.cssUrl && typeof document !== "undefined") {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = theme.cssUrl;
+        link.dataset.themePlugin = theme.id;
+        document.head.appendChild(link);
+    }
+    return theme.id;
+}
+
+export function listThemes() {
+    return [...pluginThemes.values()];
+}
+
+export function applyPluginTheme(id) {
+    const theme = pluginThemes.get(id);
+    if (!theme || typeof document === "undefined") return false;
+    setTheme(theme.dataTheme === "light" ? "light" : "dark");
+    const root = document.documentElement;
+    root.dataset.pluginTheme = id;
+    if (theme.vars) {
+        for (const [k, v] of Object.entries(theme.vars)) root.style.setProperty(k, v);
+    }
+    return true;
+}

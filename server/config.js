@@ -11,11 +11,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateConfig } from "../src/config/validate.js";
 
-const CONFIG_PATH = path.join(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "config.json"
-);
+const CONFIG_PATH =
+    process.env.BELLRINGER_CONFIG_PATH ||
+    path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "config.json");
 
 /**
  * Returns { ok, config?, errors? }. Never throws for config problems.

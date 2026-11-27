@@ -18,7 +18,7 @@ import {
 } from "../src/schedule/schedule-engine.js";
 import { snapshotAt, weekdayForDateKey } from "../src/utils/time.js";
 
-const ROUTES = ["/api/config", "/api/schedule", "/api/current", "/api/next"];
+const ROUTES = ["/api/config", "/api/schedule", "/api/current", "/api/next", "/api/plugins"];
 
 function sendJson(res, status, body) {
     const payload = JSON.stringify(body);
@@ -69,7 +69,7 @@ function resolveTarget(searchParams, timezone) {
     };
 }
 
-export function createApiHandler() {
+export function createApiHandler({ plugins = null } = {}) {
     return async function handleApi(req, res, url) {
         const { pathname, searchParams } = url;
 
@@ -84,8 +84,29 @@ export function createApiHandler() {
             });
         }
 
+        // Plugin-contributed API routes (run first; may handle anything).
+        if (plugins) {
+            for (const route of plugins.apiRoutes) {
+                const methodOk = route.method === "*" || route.method === req.method;
+                if (methodOk && route.path === pathname) {
+                    return route.handler(req, res, url);
+                }
+            }
+        }
+
         if (!pathname.startsWith("/api/")) {
             return sendJson(res, 404, { ok: false, error: "Not found." });
+        }
+
+        if (pathname === "/api/plugins") {
+            return sendJson(res, 200, {
+                ok: true,
+                plugins: plugins ? plugins.list() : [],
+                widgets: plugins ? [...plugins.widgets.values()].map((w) => ({ id: w.id, name: w.name, description: w.description, icon: w.icon, defaultSize: w.defaultSize, display: w.display, plugin: w.plugin })) : [],
+                scheduleKinds: plugins ? [...plugins.scheduleKinds.values()] : [],
+                themes: plugins ? [...plugins.themes.values()] : [],
+                schedulePresets: plugins ? [...plugins.schedulePresets.values()] : []
+            });
         }
 
         if (!ROUTES.includes(pathname)) {
@@ -110,7 +131,10 @@ export function createApiHandler() {
             });
         }
 
-        const { config } = configResult;
+        let { config } = configResult;
+        if (plugins) {
+            try { config = await plugins.applyConfigTransforms(config); } catch { /* keep base config */ }
+        }
 
         if (pathname === "/api/config") {
             return sendJson(res, 200, { ok: true, config });

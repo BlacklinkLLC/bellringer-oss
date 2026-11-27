@@ -7,6 +7,7 @@
 import { createElement, setText, clear } from "../../utils/dom.js";
 import { formatTimeRange } from "../../utils/format.js";
 import { kindLabel } from "../../schedule/presets.js";
+import { createIcon, iconForKind } from "../../utils/icons.js";
 import { makePanel, setHeading } from "./helpers.js";
 
 function message(list, text) {
@@ -68,8 +69,10 @@ export default {
                     const nowChip = createElement("span", "now-chip", "Now");
                     nowChip.setAttribute("aria-hidden", "true");
 
+                    const kindIcon = createIcon(iconForKind(block), "period-kind-icon");
                     row.append(
                         createElement("span", "period-time", formatTimeRange(block.start, block.end)),
+                        kindIcon,
                         createElement("strong", "period-name", block.name),
                         createElement("span", "period-kind", kindLabel(block)),
                         nowChip

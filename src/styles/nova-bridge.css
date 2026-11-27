@@ -1,16 +1,16 @@
 /* ---------------------------------------------
    NOVA bridge.
 
-   BellRinger Open uses components from Blacklink's NOVA design system
-   (https://nova.blacklink.net): buttons, form fields, toggles and badges,
-   loaded as class-scoped CSS files from the NOVA site (see index.html).
-   We deliberately do NOT load NOVA's global reset or its nova.js loader,
-   which would restyle the whole page.
+   BellRinger Open uses Blacklink's NOVA UI v2.0 design system
+   (https://nova.blacklink.net): full nova-main.css + Blacklink Icons, plus
+   components (buttons, cards, form fields, toggles, badges, progress, tabs,
+   footer). This file is loaded AFTER NOVA so it can bridge + override.
 
-   NOVA's components are written against a set of CSS custom properties
+   NOVA's components are written against CSS custom properties
    (--surface, --accent, --border, ...). This file supplies them from
-   BellRinger's own theme, so NOVA controls follow the light/dark theme and
-   the accent color a user picks.
+   BellRinger's own theme tokens, so NOVA controls follow the light/dark
+   theme, high-contrast, and the accent color a user picks, and it neutralizes
+   the few NOVA globals that would clash with the app's own layout.
 --------------------------------------------- */
 
 :root {

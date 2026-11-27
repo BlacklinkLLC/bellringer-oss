@@ -59,6 +59,10 @@ html {
 
 body {
     margin: 0;
+    padding: 0;
+    display: block;      /* override NOVA's centered-flex body; app manages layout */
+    align-items: stretch;
+    justify-content: flex-start;
     min-height: 100vh;
     color: var(--ink);
     font-family: var(--font-ui);

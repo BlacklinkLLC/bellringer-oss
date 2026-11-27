@@ -8,18 +8,24 @@
 <meta name="description" content="A small, self-hosted school schedule dashboard.">
 <meta name="theme-color" content="#0a0a10">
 
+<!-- NOVA UI by Blacklink, Inc. + Blacklink Icons, loaded as designed.
+     CSP also restricted server-side; see server/static.js. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' https://cdn.blacklink.net; style-src 'self' https://nova.blacklink.net; img-src 'self' data: https://cdn.blacklink.net; connect-src 'self' https://cdn.blacklink.net https://nova.blacklink.net; font-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'">
+      content="default-src 'self'; script-src 'self' https://cdn.blacklink.net; style-src 'self' https://nova.blacklink.net; img-src 'self' data: https://cdn.blacklink.net; connect-src 'self' https://cdn.blacklink.net https://nova.blacklink.net; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'">
 
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<!-- NOVA design system (https://nova.blacklink.net): class-scoped component CSS only.
-     Not nova-main.css / nova.css, which include a global page reset. See nova-bridge.css. -->
-<link rel="stylesheet" href="https://nova.blacklink.net/new-nova/src/buttons.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://nova.blacklink.net/new-nova/src/forms.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://nova.blacklink.net/new-nova/src/toggles.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://nova.blacklink.net/new-nova/src/badges-chips.css" crossorigin="anonymous">
+<link rel="preload" href="/fonts/Syne-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/GoogleSansFlex-Variable.woff2" as="font" type="font/woff2" crossorigin>
+
+<!-- ===================== NOVA UI (Blacklink) =====================
+     Full design system v2.0. App tokens + layout are layered on top
+     (loaded after) so the app can theme NOVA; see nova-bridge.css. -->
+<link rel="stylesheet" href="https://nova.blacklink.net/nova-main.css" crossorigin="anonymous">
+<!-- Blacklink Icons library; also imported as an ES module by src/utils/icons.js -->
+<script type="module" src="https://cdn.blacklink.net/blacklink-icons.js" crossorigin="anonymous"></script>
+
 <link rel="stylesheet" href="/src/styles/main.css">
 <link rel="stylesheet" href="/src/styles/themes.css">
 <link rel="stylesheet" href="/src/styles/nova-bridge.css">
@@ -41,10 +47,13 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <div class="brand">
-    <svg class="brand-mark" width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3a5.5 5.5 0 0 0-5.5 5.5V11c0 1.5-.8 2.5-1.8 3.5-.4.4-.2 1 .3 1h13c.5 0 .7-.6.3-1-1-1-1.8-2-1.8-3.5V8.5A5.5 5.5 0 0 0 12 3Z" fill="currentColor"/>
-      <path d="M9.5 17a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <blacklink-icon class="brand-mark" name="BellRinger" aria-hidden="true"></blacklink-icon>
+    <span class="brand-local-mark" aria-hidden="true" hidden>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3a5.5 5.5 0 0 0-5.5 5.5V11c0 1.5-.8 2.5-1.8 3.5-.4.4-.2 1 .3 1h13c.5 0 .7-.6.3-1-1-1-1.8-2-1.8-3.5V8.5A5.5 5.5 0 0 0 12 3Z" fill="currentColor"/>
+        <path d="M9.5 17a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </span>
     <div class="brand-text">
       <span class="eyebrow">BELLRINGER OPEN</span>
       <h1 id="school-name">Loading&hellip;</h1>
@@ -53,10 +62,19 @@
   </div>
 
   <div class="header-right">
+    <a id="admin-link" class="btn btn-subtle header-btn" href="/admin" title="Administrator panel">
+      <blacklink-icon name="Settings" variant="mono" aria-hidden="true"></blacklink-icon>
+      <span class="sr-only">Administrator panel</span>
+    </a>
+    <button id="fullscreen-button" class="btn btn-subtle header-btn" type="button" title="Fullscreen (f)" aria-pressed="false">
+      <blacklink-icon name="Focus" variant="mono" aria-hidden="true"></blacklink-icon>
+      <span class="sr-only">Toggle fullscreen</span>
+    </button>
     <button id="customize-button" class="btn btn-subtle customize-button" type="button" hidden>
       Customize
     </button>
-    <span id="status-badge" class="status-badge" hidden>
+    <span id="status-badge" class="status-badge badge-pill" hidden>
+      <blacklink-icon id="status-icon" name="Bell" variant="mono" aria-hidden="true"></blacklink-icon>
       <span class="status-dot" aria-hidden="true"></span>
       <span id="status-text"></span>
     </span>
@@ -67,17 +85,27 @@
 
 <main id="main-content" class="site-main" tabindex="-1">
 
-  <!-- Widgets are built here from the layout (see src/widgets). -->
+  <!-- Widgets are built here from the layout (see src/widgets + plugins). -->
   <div id="widget-grid" class="widget-grid"></div>
 
 </main>
 
-<footer class="site-footer">
-  <span>
-    BellRinger Open Source &middot; &copy; 2026 Blacklink, Inc. &middot;
-    <a href="https://nova.blacklink.net" rel="noopener">NOVA UI by Blacklink Education &copy;2026</a>
-  </span>
-  <a href="?mode=display">Display Mode</a>
+<footer class="site-footer bl-global-footer" aria-label="Footer">
+  <div>
+    <div class="bl-global-footer-copy">
+      <strong>BellRinger Open Source</strong> &middot; &copy; 2026 Blacklink, Inc. &middot; MIT
+    </div>
+    <div class="bl-global-footer-made">
+      Built on <strong>NOVA UI by Blacklink, Inc. &copy;2026</strong> &middot;
+      <a href="https://nova.blacklink.net" rel="noopener">nova.blacklink.net</a>
+      &middot; Icons by <a href="https://cdn.blacklink.net/blacklink-icons.js" rel="noopener">Blacklink Icons</a>
+      &middot; Love from Kirkwood, Missouri
+    </div>
+  </div>
+  <div class="footer-links">
+    <a class="btn subtle" href="?mode=display"><blacklink-icon name="Desktop" variant="mono" aria-hidden="true"></blacklink-icon> Display Mode</a>
+    <a class="btn subtle" href="/admin"><blacklink-icon name="Settings" variant="mono" aria-hidden="true"></blacklink-icon> Admin</a>
+  </div>
 </footer>
 
 <div id="aria-status" class="sr-only" role="status" aria-live="polite"></div>

@@ -1,0 +1,8 @@
+{
+  "name": "admin-note",
+  "version": "1.0.0",
+  "title": "Admin note",
+  "description": "Demo plugin contributing an Administrator Panel section.",
+  "main": "index.js",
+  "builtin": true
+}

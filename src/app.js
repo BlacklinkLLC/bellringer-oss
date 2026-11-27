@@ -2,8 +2,8 @@
  * BellRinger Open — application entry point.
  *
  * This module only orchestrates: load configuration, apply theme/display mode,
- * then tick the render loop. All domain logic and rendering live in the
- * schedule, config, component, and utility modules.
+ * load plugins, then tick the render loop. All domain logic and rendering live
+ * in the schedule, config, component, widget, theme, and utility modules.
  */
 
 import { loadConfig, ConfigError } from "./config/loader.js";
@@ -21,6 +21,7 @@ import { renderSchoolStatus } from "./components/school-status.js";
 import { configureIcons, loadIcons } from "./utils/icons.js";
 import { registerBuiltinWidgets } from "./widgets/builtin/index.js";
 import { createController } from "./widgets/controller.js";
+import { loadClientPlugins } from "./plugins/client-loader.js";
 
 let config = null;
 let widgets = null;
@@ -70,6 +71,54 @@ function registerServiceWorker() {
     });
 }
 
+/** Fullscreen button + `f` shortcut. */
+function setupFullscreen() {
+    const button = document.getElementById("fullscreen-button");
+    if (!button) return;
+    const sync = () => button.setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
+    button.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", sync);
+    sync();
+}
+
+function toggleFullscreen() {
+    try {
+        if (document.fullscreenElement) {
+            document.exitFullscreen?.();
+        } else {
+            document.documentElement.requestFullscreen?.();
+        }
+    } catch { /* fullscreen not permitted */ }
+}
+
+/** Keyboard shortcuts for TVs/keyboards. */
+function setupKeyboardShortcuts() {
+    window.addEventListener("keydown", (event) => {
+        const tag = (event.target && event.target.tagName) || "";
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || event.metaKey || event.ctrlKey || event.altKey) return;
+        switch (event.key) {
+            case "f":
+            case "F":
+                toggleFullscreen();
+                break;
+            case "d":
+            case "D": {
+                const url = new URL(window.location.href);
+                if (url.searchParams.get("mode") === "display") url.searchParams.delete("mode");
+                else url.searchParams.set("mode", "display");
+                window.location.assign(url.pathname + url.search);
+                break;
+            }
+            case "c":
+            case "C":
+                document.getElementById("customize-button")?.click();
+                break;
+            default:
+                break;
+        }
+    });
+}
+
 async function start() {
     try {
         config = await loadConfig();
@@ -96,10 +145,21 @@ async function start() {
         container: document.getElementById("widget-grid"),
         openButton: document.getElementById("customize-button")
     });
+
+    // Plugin system: load browser-side plugins (extra widgets, themes, kinds…)
+    try {
+        await loadClientPlugins();
+    } catch (error) {
+        console.warn("Client plugins failed to load:", error);
+    }
+
     widgets.start(); // also applies the theme + this device's saved appearance
 
     renderHeader();
     render();
+
+    setupFullscreen();
+    setupKeyboardShortcuts();
 
     setInterval(render, 1000);
 }

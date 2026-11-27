@@ -1,0 +1,9 @@
+{
+  "name": "extra-schedule-kinds",
+  "version": "1.0.0",
+  "title": "Extra schedule kinds",
+  "description": "Adds schedule kinds: assembly, exam, free. Uses Blacklink icons.",
+  "main": "index.js",
+  "provides": { "scheduleKinds": ["assembly", "exam", "free"] },
+  "builtin": true
+}
