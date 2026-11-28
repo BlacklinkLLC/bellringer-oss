@@ -12,7 +12,7 @@ import {
     computeState,
     findNextSchoolDay
 } from "./schedule/schedule-engine.js";
-import { nowInTimeZone } from "./utils/time.js";
+import { nowInTimeZone, weekdayForDateKey } from "./utils/time.js";
 import { showErrorScreen } from "./components/error-screen.js";
 import { applyDisplayMode, enableDisplayModeExit } from "./theme/display-mode.js";
 
@@ -41,7 +41,13 @@ function renderHeader() {
 }
 
 function render() {
-    const time = nowInTimeZone(config.settings.timezone);
+    let time = nowInTimeZone(config.settings.timezone);
+
+    // ?date=YYYY-MM-DD previews another day (same time of day) — handy for QA + "what-if".
+    const dateOverride = new URLSearchParams(window.location.search).get("date");
+    if (dateOverride && /^\d{4}-\d{2}-\d{2}$/.test(dateOverride)) {
+        time = { ...time, dateKey: dateOverride, weekday: weekdayForDateKey(dateOverride) };
+    }
 
     if (time.dateKey !== lastDateKey) {
         lastDaily = buildDailySchedule(config, time.dateKey, time.weekday);
